@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block content %}
+{% for post in posts %}
+<article class="content-section py-3 px-4 mb-4">
+  <div class="d-flex align-items-start gap-4">
+    <img class="rounded-circle article-img flex-shrink-0" src="{{post.author.image_path}}"
+      alt="{{ post.author }}'s profile picture" width="64" height="64" loading="lazy">
+    <div class="flex-grow-1">
+      <div class="article-metadata mb-2">
+        <a class="me-2" href="#">{{ post.author.username }}</a>
+        <small class="text-body-secondary">{{ post.date_posted.strftime("%d %b %Y, %H:%M") }}</small>
+      </div>
+      <h2>
+        <a class="article-title" href="{{url_for('post',post_id=post.id)}}">{{ post.title }}</a>
+      </h2>
+      <p class="article-content">{{ post.content }}</p>
+      <div class="post-actions mt-3 pt-3 border-top">
+        <a class="btn btn-outline-secondary me-1" href="#">Edit Post</a>
+        <button type="button" class="btn btn-outline-danger" data-bs-toggle="model" data-bs-target="#deleteModel">Delete
+          Post</button>
+      </div>
+    </div>
+  </div>
+</article>
+{% endfor %}
+{% endblock content %}
