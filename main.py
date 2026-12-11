@@ -63,14 +63,13 @@ async def home_page(request: Request, db: Annotated[AsyncSession, Depends(get_db
     )
 
 
-@app.get("/posts/{post_id}", include_in_schema=False, name="post")
+@app.get("/posts/{post_id}", include_in_schema=False, name="post",response_class=HTMLResponse)
 async def post_page(
     request: Request, post_id: int, db: Annotated[AsyncSession, Depends(get_db)]
 ):
     stmt = (
         select(models.Post)
-        .options(selectinload(models.Post.author))
-        .order_by(models.Post.id.desc())
+        .options(selectinload(models.Post.author)).where(models.Post.id == post_id)
     )
     result = await db.execute(stmt)
     post = result.scalars().first()
@@ -85,7 +84,7 @@ async def post_page(
     )
 
 
-@app.get("/posts/{user_id}/posts", include_in_schema=False, name="user_posts")
+@app.get("/users/{user_id}/posts", include_in_schema=False, name="user_posts",response_class=HTMLResponse)
 async def user_post_page(
     request: Request, user_id: int, db: Annotated[AsyncSession, Depends(get_db)]
 ):
@@ -99,7 +98,7 @@ async def user_post_page(
     stmt = (
         select(models.Post)
         .options(selectinload(models.Post.author))
-        .where(models.Post.user_id == user_id)
+        .where(models.Post.user_id == user_id).order_by(models.Post.id.desc())
     )
     result = await db.execute(stmt)
     posts = result.scalars().all()
